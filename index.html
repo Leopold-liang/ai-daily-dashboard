@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 日报晨报 · 2026-07-18</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --panel: #ffffff;
+    --ink: #1f2937;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --brand: #4f46e5;
+    --shadow: 0 1px 3px rgba(16,24,40,.08), 0 8px 24px rgba(16,24,40,.06);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+                 "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+  }
+  a { color: inherit; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #2563eb 100%);
+    color: #fff;
+    padding: 48px 24px 40px;
+    text-align: center;
+  }
+  .hero .kicker { font-size: 13px; letter-spacing: .18em; text-transform: uppercase; opacity: .85; margin: 0 0 8px; }
+  .hero h1 { margin: 0; font-size: clamp(26px, 5vw, 44px); font-weight: 800; letter-spacing: .02em; }
+  .hero .sub { margin: 10px 0 0; opacity: .92; font-size: 15px; }
+  .hero .fallback {
+    display: inline-block; margin-top: 12px; padding: 4px 12px;
+    background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35);
+    border-radius: 999px; font-size: 12.5px;
+  }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; max-width: 920px; margin: 26px auto 0; }
+  .stat { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 14px; padding: 14px 10px; }
+  .stat .n { font-size: 26px; font-weight: 800; line-height: 1; }
+  .stat .l { font-size: 12.5px; opacity: .9; margin-top: 6px; }
+
+  /* Nav */
+  .nav {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(255,255,255,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    padding: 10px 14px;
+  }
+  .nav a {
+    text-decoration: none; font-size: 13.5px; color: var(--ink);
+    background: #fff; border: 1px solid var(--line); border-radius: 999px;
+    padding: 6px 14px; display: inline-flex; align-items: center; gap: 7px; transition: all .15s ease;
+  }
+  .nav a:hover { border-color: var(--brand); color: var(--brand); }
+  .nav .badge { font-size: 11px; font-weight: 700; min-width: 20px; text-align: center; background: var(--bg); border-radius: 999px; padding: 1px 7px; color: var(--muted); }
+
+  /* Section */
+  .wrap { max-width: 1160px; margin: 0 auto; padding: 8px 20px 40px; }
+  .section { margin-top: 36px; scroll-margin-top: 64px; }
+  .section-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 16px; }
+  .section-head .bar { width: 5px; height: 22px; border-radius: 3px; }
+  .section-head h2 { margin: 0; font-size: 21px; font-weight: 800; }
+  .section-head .cnt { color: var(--muted); font-size: 14px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .card { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 18px 16px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 10px; transition: transform .15s ease, box-shadow .15s ease; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(16,24,40,.12); }
+  .card .top { display: flex; align-items: center; gap: 10px; }
+  .num { flex: none; width: 30px; height: 30px; border-radius: 9px; background: var(--accent, var(--brand)); color: #fff; font-weight: 800; font-size: 14px; display: grid; place-items: center; }
+  .chip { font-size: 12px; color: #374151; background: #eef2ff; border: 1px solid #e0e7ff; border-radius: 999px; padding: 3px 10px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card h3 { margin: 2px 0 0; font-size: 16px; line-height: 1.45; font-weight: 700; }
+  .card .summary { margin: 0; font-size: 13.5px; color: #4b5563; flex: 1; }
+  .card .go { align-self: flex-start; text-decoration: none; font-size: 13px; font-weight: 600; color: var(--brand); border: 1px solid #c7d2fe; border-radius: 9px; padding: 6px 12px; transition: all .15s ease; }
+  .card .go:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .empty { color: var(--muted); font-size: 14px; padding: 6px 2px; }
+
+  .flash-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .flash-list li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; box-shadow: var(--shadow); }
+  .flash-list .ft { font-weight: 600; }
+  .flash-list .fm { color: var(--muted); font-size: 12.5px; }
+
+  footer { max-width: 1160px; margin: 40px auto 0; padding: 22px 20px 48px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; display: flex; flex-wrap: wrap; gap: 8px 18px; justify-content: space-between; }
+  footer a { color: var(--brand); text-decoration: none; }
+
+  /* ===== 学术文献速递 ===== */
+  .lit-module { margin-top: 30px; background: linear-gradient(180deg,#fafbff,#f5f7fb); border: 1px solid var(--line); border-radius: 18px; padding: 22px 20px 24px; }
+  .lit-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; }
+  .lit-icon { font-size: 26px; line-height: 1; }
+  .lit-head h2 { margin: 0; font-size: 21px; font-weight: 800; }
+  .lit-sub { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+  .lit-toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
+  .tool-btn { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--brand); background: #fff; border: 1px solid #c7d2fe; border-radius: 999px; padding: 7px 14px; transition: all .15s ease; }
+  .tool-btn:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .lit-subsection { margin-top: 18px; }
+  .lit-subsection > h3 { font-size: 16px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-weight: 800; flex-wrap: wrap; }
+  .lit-subsection h3 .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+  .refresh-btn { margin-left: auto; cursor: pointer; font-size: 12.5px; font-weight: 600; color: #0d9488; background: #fff; border: 1px solid #99f6e4; border-radius: 999px; padding: 5px 12px; transition: all .15s ease; }
+  .refresh-btn:hover { background: #0d9488; color: #fff; border-color: #0d9488; }
+  .refresh-btn:disabled { opacity: .6; cursor: progress; }
+  .paper-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .paper { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 14px 15px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+  .paper .top { display: flex; align-items: center; gap: 8px; }
+  .paper .num { flex: none; width: 26px; height: 26px; border-radius: 8px; background: var(--accent, #4f46e5); color: #fff; font-weight: 800; font-size: 13px; display: grid; place-items: center; }
+  .paper .chip.cited { font-size: 11.5px; color: #047857; background: #ecfdf5; border-color: #a7f3d0; }
+  .live-tag { font-size: 11px; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; border-radius: 999px; padding: 1px 8px; }
+  .fav-star { margin-left: auto; cursor: pointer; border: none; background: transparent; font-size: 18px; line-height: 1; color: #f59e0b; padding: 0 2px; }
+  .paper h4 { margin: 0; font-size: 14.5px; line-height: 1.45; font-weight: 700; }
+  .paper .p-meta { margin: 0; font-size: 12px; color: var(--muted); }
+  .paper .p-conc { margin: 0; font-size: 12.8px; color: #374151; }
+  .paper .p-conc .lbl, .paper .p-abs .lbl { color: var(--brand); font-weight: 700; }
+  .paper .p-abs { margin: 0; font-size: 12.5px; color: #4b5563; }
+  .paper .note { margin: 0; font-size: 11.5px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 5px 8px; }
+  .kw { display: flex; flex-wrap: wrap; gap: 6px; }
+  .kw-chip { font-size: 11.5px; color: #4338ca; background: #eef2ff; border: 1px solid #e0e7ff; border-radius: 999px; padding: 2px 9px; }
+  .paper .p-go { align-self: flex-start; text-decoration: none; font-size: 12.5px; font-weight: 600; color: var(--brand); border: 1px solid #c7d2fe; border-radius: 8px; padding: 5px 10px; transition: all .15s ease; }
+  .paper .p-go:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .lit-empty { color: var(--muted); font-size: 13px; padding: 4px 2px; }
+
+  /* ===== 抽屉（收藏夹 / 历史记录）===== */
+  .drawer-mask { position: fixed; inset: 0; background: rgba(15,23,42,.45); z-index: 100; display: none; }
+  .drawer-mask.show { display: block; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(440px, 92vw); background: #fff; z-index: 101; box-shadow: -8px 0 30px rgba(16,24,40,.18); transform: translateX(100%); transition: transform .25s ease; display: flex; flex-direction: column; }
+  .drawer.show { transform: translateX(0); }
+  .drawer-head { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; border-bottom: 1px solid var(--line); font-weight: 800; font-size: 16px; }
+  .drawer-head button { cursor: pointer; border: none; background: transparent; font-size: 20px; color: var(--muted); line-height: 1; }
+  .drawer-body { padding: 14px 16px 28px; overflow-y: auto; flex: 1; }
+  .d-item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; margin-bottom: 12px; }
+  .d-item h4 { margin: 0 0 4px; font-size: 14px; line-height: 1.4; font-weight: 700; }
+  .d-item .d-meta { font-size: 12px; color: var(--muted); margin: 0 0 8px; }
+  .d-item .d-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .d-item .d-actions a, .d-item .d-actions button { font-size: 12px; text-decoration: none; border-radius: 8px; padding: 5px 10px; border: 1px solid #c7d2fe; color: var(--brand); background: #fff; cursor: pointer; }
+  .d-item .d-actions a:hover, .d-item .d-actions button:hover { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .d-item .d-actions .rm { border-color: #fecaca; color: #dc2626; }
+  .d-empty { color: var(--muted); font-size: 13px; padding: 10px 2px; }
+  .field-tag { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; border-radius: 999px; padding: 1px 9px; margin-right: 6px; }
+  .d-rank { font-size: 10.5px; color: #fff; background: #4f46e5; border-radius: 999px; padding: 1px 7px; margin-left: 6px; vertical-align: middle; }
+
+  /* 抽屉内搜索与领域筛选 */
+  .d-controls { position: sticky; top: 0; background: #fff; padding-bottom: 8px; margin-bottom: 6px; border-bottom: 1px solid var(--line); z-index: 2; }
+  .d-search { width: 100%; box-sizing: border-box; font-size: 13.5px; padding: 9px 12px; border: 1px solid #c7d2fe; border-radius: 10px; outline: none; }
+  .d-search:focus { border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79,70,229,.12); }
+  .d-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .df { cursor: pointer; font-size: 12.5px; font-weight: 600; color: var(--muted); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 5px 12px; transition: all .15s ease; }
+  .df:hover { border-color: var(--brand); color: var(--brand); }
+  .df.active { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .d-hint { font-size: 12px; color: var(--muted); margin: 8px 2px 0; }
+
+  @media (max-width: 520px) {
+    .hero { padding: 36px 16px 30px; }
+    .wrap { padding: 8px 14px 32px; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <p class="kicker">AI HOT 日报 · 晨报仪表盘</p>
+    <h1 id="heroDate">AI 日报</h1>
+    <p class="sub" id="heroSub"></p>
+    <div id="heroFallback"></div>
+    <div class="stats" id="heroStats"></div>
+  </header>
+
+  <nav class="nav" id="nav"></nav>
+
+  <main class="wrap" id="content"></main>
+
+  <footer>
+    <span id="footTotal"></span>
+    <span>数据来源：<a id="footSrc" href="#" target="_blank" rel="noopener noreferrer"></a></span>
+  </footer>
+
+  <div class="drawer-mask" id="drawerMask"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head"><span id="drawerTitle"></span><button id="drawerClose" aria-label="关闭">✕</button></div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+<script>
+const AIHOT_DATA = {"date": "2026-07-18", "source": "AI HOT", "canonical": "https://aihot.virxact.com/daily/2026-07-18", "lead": null, "sections": [{"label": "模型发布/更新", "items": [{"number": 1, "title": "Sora 2 视频克隆效果惊人，真假难辨", "summary": "一年后，没有任何东西能接近 Sora 的完美视频深度克隆。它捕捉到了我和 Sam 的每一块面部肌肉运动以及我们走路的方式。 如果你从这段关于我或 Sam 的视频中截取一帧，根本无法判断它是真是假。", "sourceName": "X：Gabriel (@gabriel1)", "url": "https://x.com/gabriel1/status/2078156277247881438"}, {"number": 2, "title": "Kimi K3 登顶前端编码榜，开放权重挑战闭源双巨头", "summary": "Kimi K3 在 Frontend Code Arena 以 1679 分登顶，力压 Claude Fable 5 与 GPT-5.6 Sol，7 个前端细分赛道拿下 6 个第一。该模型为 2.8 万亿参数 MoE 架构，百万上下文窗口，7 月 27 日开放权重。K3 的 API 定价为输入每百万 tokens 15 美元，对标前沿闭源模型，放弃低价路线，转向长上下文智能体编码场景的定价策略。", "sourceName": "X：阿易 AI Notes (@AYi_AInotes)", "url": "https://x.com/AYi_AInotes/status/2077981025905316253"}, {"number": 3, "title": "NVIDIA 发布 Nemotron 3 Embed 系列，8B 版本在 RTEB 基准上排名第一", "summary": "NVIDIA 发布 Nemotron 3 Embed 系列，包含三个开源 checkpoint，其中 8B-BF16 版本在 RTEB 基准上以 78.46 的平均 NDCG@10 排名第一。1B-NVFP4 版本在 Blackwell 上吞吐量比 BF16 高 2 倍，精度保留 99.5%，所有模型最大序列长度 32,768 tokens。", "sourceName": "MarkTechPost（RSS）", "url": "https://www.marktechpost.com/2026/07/17/nvidia-ai-releases-nemotron-3-embed-an-open-embedding-collection-whose-8b-checkpoint-ranks-1-on-rteb"}, {"number": 4, "title": "通义实验室发布 Wan-Streamer v0.2，端到端响应延迟仅 550ms", "summary": "通义实验室发布 Wan-Streamer v0.2，这是一款将“听、看、说、演”统一进单个 Transformer 的端到端全模态模型。其端到端响应延迟仅 550ms，输出分辨率从 v0.1 的 192×336 提升至 640×368 @ 25FPS，并采用 Thinker-Performer 双通路架构在提升画质的同时维持了极低延迟。", "sourceName": "公众号：通义实验室（千问）", "url": "https://mp.weixin.qq.com/s/_eaO0wmsiQFGsrE2_zW_Dg"}]}, {"label": "产品发布/更新", "items": [{"number": 5, "title": "Claude Code v2.1.212 发布", "summary": "Claude Code v2.1.212 新增 `/fork` 命令，可将当前对话复制到新后台会话中独立运行。新增会话级 WebSearch 调用上限（默认 200）和子智能体生成上限（默认 200），防止失控循环。MCP 工具调用超过 2 分钟自动移至后台，并修复了计划模式自动执行文件修改命令等多项问题。", "sourceName": "Claude Code：GitHub Releases（RSS）", "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.212"}]}, {"label": "行业动态", "items": [{"number": 6, "title": "Apple 起诉 OpenAI：诉讼背后是竞争焦虑还是时机博弈？", "summary": "Apple 对 OpenAI 提起诉讼，指控其存在多项不当行为，尽管许多专家认为部分指控属于行业惯例。此举正值 Apple 发布新版软件公测版（以新 Siri AI 为核心）之际，外界猜测 Apple 究竟是担忧 OpenAI 成为潜在竞争对手，还是想利用 OpenAI 的弱势期获利。", "sourceName": "The Verge：AI（RSS）", "url": "https://www.theverge.com/podcast/967244/apple-openai-lawsuit-vergecast"}, {"number": 7, "title": "苹果与 OpenAI 法律战升级：约 40 名前员工收到苹果律师函", "summary": "苹果已向约40名就职于OpenAI的前员工发出律师函，要求保存相关文件。此前苹果起诉OpenAI及两名前员工，指控其通过挖角获取商业机密以加速AI硬件研发。苹果称已有超400名前员工在OpenAI工作，正寻求法院禁令阻止OpenAI使用苹果信息并要求归还机密。", "sourceName": "IT之家（RSS）", "url": "https://www.ithome.com/0/978/277.htm"}]}, {"label": "论文研究", "items": [{"number": 8, "title": "月之暗面在GTC 2026披露Kimi K2.5技术路线：用MuonClip、线性注意力与Agent Swarm重构三大基础组件", "summary": "月之暗面CEO杨植麟在GTC 2026演讲中提出用MuonClip优化器替代Adam，可将数据利用效率提升近一倍。同时推出Kimi Linear线性注意力，在百万Token上下文下全面超越全注意力；Agent Swarm已支持300个Agent并行工作。", "sourceName": "X：宝玉 (@dotey)", "url": "https://x.com/dotey/status/2078172517085085951"}, {"number": 9, "title": "Schema Harness 在 ARC-AGI-3 公开集上取得约 99% 成绩", "summary": "Schema 框架在 ARC-AGI-3 公开集上，使用 Claude Opus 4.8 和 Fable 5 达到 99% RHAE 分数，使用 GPT-5.6 Sol 达到 95.35%。该框架不修改模型权重，而是将原始观测转化为可编辑程序，联合解决状态归因和机制发现问题。此前最强模型 GPT-5.6 Sol 在半私有集上仅得 7.78%。", "sourceName": "Hacker News 热门（buzzing.cc 中文翻译）", "url": "https://schema-harness.github.io/"}, {"number": 10, "title": "美团LongCat发布LoHoSearch：更难搜索智能体基准", "summary": "美团LongCat推出LoHoSearch，一个基于762万实体维基百科知识图谱自动生成问题的搜索智能体基准，旨在解决BrowseComp等现有基准趋于饱和的问题。在11个前沿模型测试中，最佳得分仅34.74%，远低于当前模型在BrowseComp上约90%的成绩；上下文策略仅带来+6.8个百分点的提升。该基准包含544道问题、11个领域，采用树与图结构，已开源。", "sourceName": "X：美团 LongCat (@Meituan_LongCat)", "url": "https://x.com/Meituan_LongCat/status/2078119654632124547"}, {"number": 11, "title": "Apple 研究：Show Me Examples — 从图像集推断视觉概念", "summary": "Apple 机器学习研究团队提出一种方法，让视觉语言模型（VLM）仅从图像集示例中推断视觉概念，无需文本指令。该方法通过对比示例图像与候选图像，使模型捕捉颜色、纹理等视觉规律，在多个概念推理基准上提升准确率。该研究目前为学术论文，未公布模型或 API 可用性。", "sourceName": "Apple Machine Learning Research（RSS）", "url": "https://machinelearning.apple.com/research/visual-concept-inference"}]}, {"label": "技巧与观点", "items": [{"number": 12, "title": "八天四款前沿模型发布，Kimi K3 跻身第三", "summary": "过去八天内，Grok 4.5、GPT-5.6、Muse Spark 1.1 与 Kimi K3 四款前沿模型相继发布，使 Artificial Analysis Intelligence Index 得分超 50 的实验室从 6 月初的 2 家增至 6 家。", "sourceName": "X：Artificial Analysis (@ArtificialAnlys)", "url": "https://x.com/ArtificialAnlys/status/2078165665278730490"}, {"number": 13, "title": "首届“小有可为”大赛乡村教育一等奖作品“智绘科普”技术拆解", "summary": "首届“小有可为”大赛乡村教育赛道一等奖作品“智绘科普”采用 Qwen3.5-397B-A17B 大语言模型与 Manim 动画引擎，通过多Agent分阶段协作与自动修复机制，将知识主题转化为可控、可编辑的教学动画。系统包含规划、草稿、实现、审查、合成五个阶段，渲染失败时可自动提取日志并修复，该工程范式可迁移至其他赛道。", "sourceName": "公众号：通义实验室（千问）", "url": "https://mp.weixin.qq.com/s/a2YKWmyMoyIc3GKLbXffpQ"}, {"number": 14, "title": "生成式人工智能是一场工程灾难：AI公司抢购70%高端内存，推高电脑价格", "summary": "AI公司为维持大语言模型（如ChatGPT、Claude）运行，可能已购买全球70%的高端计算机内存，导致内存与存储价格飙升：两年前350美元的硬盘现已涨至800美元且缺货，部分笔记本电脑涨价50%。科技公司计划未来几年将美国数据中心容量扩大8倍，部分站点甚至用喷气发动机供电。预测称，平价入门级电脑可能在2028年前消失，内存短缺预计持续数年。", "sourceName": "Hacker News 热门（buzzing.cc 中文翻译）", "url": "https://www.theatlantic.com/technology/2026/07/generative-ai-engineering-disaster/687901"}, {"number": 15, "title": "Cursor 评估负责人确认 Claude Fable 5 在 CursorBench 达 72.9% 新高", "summary": "Cursor 的模型评估负责人 Nate Schmidt 发现，Claude Fable 5 在其内部基准 CursorBench 上以 Max effort 模式达到 72.9%，创下新高。该模型在模糊的真实编程任务中表现出全局推理能力，例如在航天模拟器中仅凭一句提示自主规划并成功登月，而此前 Claude Opus 运行 12 小时以上仍无结果。", "sourceName": "Claude：Blog（网页）", "url": "https://claude.com/blog/working-at-the-frontier-cursor"}, {"number": 16, "title": "OpenAI 提出 AI 时代记分卡：“有用智能每美元”衡量实际工作价值", "summary": "OpenAI 提出“Useful Intelligence per Dollar”（有用智能每美元）作为衡量 AI 投资回报的核心指标，从完成的有用工作量、成功任务的实际成本、结果可靠性三个维度评估。", "sourceName": "OpenAI：官网动态（RSS · 排除企业/客户案例）", "url": "https://openai.com/index/a-scorecard-for-the-ai-age"}, {"number": 17, "title": "Anthropic 副首席信息安全官发布智能体 AI 风险评估框架：零风险不是目标", "summary": "Anthropic 副首席信息安全官 Jason Clinton 分享了其团队在采用智能体 AI 过程中的经验教训，并提出了一套用于安全构建和部署智能体的风险评估框架。该框架通过四个核心问题（摄入的不可信内容、可执行的操作、失控时的爆炸半径、可观测性）来评估风险，并强调“最小代理权限”原则。Anthropic 的默认策略是管理员控制的分阶段推出，并指出与意图偏离的智能体在行为上无异于内部攻击。", "sourceName": "Claude：Blog（网页）", "url": "https://claude.com/blog/ciso-guide-to-agentic-ai"}, {"number": 18, "title": "AI 时代“小需求”的成本逻辑变了：GitHub 博客谈工程决策新范式", "summary": "工程师对小型功能请求的决策成本已超过代码实现成本。AI 智能体可在会议预热时间内生成首个补丁，将抽象的“是否在范围内”争论转化为可审查的具体产物。关键区分在于：代码生成便宜不等于维护便宜，只有人类能自信审查并承担长期责任的变更才算低成本。", "sourceName": "GitHub Blog", "url": "https://github.blog/engineering/the-cost-of-saying-yes-has-changed"}]}], "flashes": [], "total": 18, "isFallback": false, "fallbackDate": null, "requestedDate": "2026-07-18", "literature": [{"label": "传播学", "items": [{"oa_id": "W3029022390", "title": "What is AI Literacy? Competencies and Design Considerations", "authors": "Duri Long 等", "venue": "", "date": "2020-04-21", "year": 2020, "cited": 2420, "type": "conference-paper", "url": "https://doi.org/10.1145/3313831.3376727", "conclusion": "文章在跨学科文献基础上提出“AI 素养”的明确界定，归纳出用户有效使用并批判评估 AI 所需的核心能力，并为开发者与教育者给出以学习者为中心的 AI 设计建议，是 HCI 领域 AI 素养研究的奠基性框架。", "keywords": ["AI素养", "人机交互", "批判性评估", "学习者中心设计", "能力框架"], "abstract": "Artificial intelligence (AI) is becoming increasingly integrated in user-facing technology, but public understanding of these technologies is often limited. There is a need for additional HCI research investigating a) what competencies users need in order to effectively interact with and critically evaluate AI and b) how to design learner-centered AI technologies that foster increased user understanding of AI. This paper takes a step towards realizing both of these goals by providing a concrete definition of AI literacy based on existing research. We synthesize a variety of interdisciplinary literature into a set of core competencies of AI literacy and suggest several design considerations to support AI developers and educators in creating learner-centered AI. These competencies and design considerations are organized in a conceptual framework thematically derived from the literature. This paper's contributions can be used to start a conversation about and guide future research on AI literacy within the HCI community."}, {"oa_id": "W2955088691", "title": "Artificial intelligence and communication: A Human–Machine Communication research agenda", "authors": "Andrea L. Guzman 等", "venue": "New Media & Society", "date": "2019-07-04", "year": 2019, "cited": 869, "type": "article", "url": "https://doi.org/10.1177/1461444819858691", "conclusion": "指出虚拟代理、社交机器人与语言生成软件等“传播型 AI”无法套用传统的人—人传播理论，据此提出“人机传播（HMC）”框架，并围绕功能维度、关系动力与本体论意涵三层勾勒研究议程。", "keywords": ["人机传播", "传播理论", "社交机器人", "虚拟代理", "本体论"], "abstract": "Artificial intelligence (AI) and people’s interactions with it—through virtual agents, socialbots, and language-generation software—do not fit neatly into paradigms of communication theory that have long focused on human–human communication. To address this disconnect between communication theory and emerging technology, this article provides a starting point for articulating the differences between communicative AI and previous technologies and introduces a theoretical basis for navigating these conditions in the form of scholarship within human–machine communication (HMC). Drawing on an HMC framework, we outline a research agenda built around three key aspects of communicative AI technologies: (1) the functional dimensions through which people make sense of these devices and applications as communicators, (2) the relational dynamics through which people associate with these technologies and, in turn, relate to themselves and others, and (3) the metaphysical implications called up by blurring ontological boundaries surrounding what constitutes human, machine, and communication."}, {"oa_id": "W4317910584", "title": "ChatGPT: Bullshit spewer or the end of traditional assessments in higher education?", "authors": "Jürgen Rudolph 等", "venue": "Journal of Applied Learning & Teaching", "date": "2023-01-25", "year": 2023, "cited": 1705, "type": "article", "url": "https://doi.org/10.37074/jalt.2023.6.1.9", "conclusion": "作为最早探讨 ChatGPT 与高等教育的同行评审论文之一，文章梳理其功能、优势与局限，分析对学习、教学与评估的冲击，并从学生、教师与院校三方给出应对建议，主张把改革重心放在“评估”上。", "keywords": ["ChatGPT", "高等教育", "学术评估", "生成式AI", "教学变革"], "abstract": "ChatGPT is the world’s most advanced chatbot thus far. Unlike other chatbots, it can create impressive prose within seconds, and it has created much hype and doomsday predictions when it comes to student assessment in higher education and a host of other matters. ChatGPT is a state-of-the-art language model (a variant of OpenAI’s Generative Pretrained Transformer (GPT) language model) designed to generate text that can be indistinguishable from text written by humans. It can engage in conversation with users in a seemingly natural and intuitive way. In this article, we briefly tell the story of OpenAI, the organisation behind ChatGPT. We highlight the fundamental change from a not-for-profit organisation to a commercial business model. In terms of our methods, we conducted an extensive literature review and experimented with this artificial intelligence (AI) software. Our literature review shows our review to be amongst the first peer-reviewed academic journal articles to explore ChatGPT and its relevance for higher education (especially assessment, learning and teaching). After a description of ChatGPT’s functionality and a summary of its strengths and limitations, we focus on the technology’s implications for higher education and discuss what is the future of learning, teaching and assessment in higher education in the context of AI chatbots such as ChatGPT. We position ChatGPT in the context of current Artificial Intelligence in Education (AIEd) research, discuss student-facing, teacher-facing and system-facing applications, and analyse opportunities and threats. We conclude the article with recommendations for students, teachers and higher education institutions. Many of them focus on assessment."}, {"oa_id": "W4318263917", "title": "ChatGPT is fun, but not an author", "authors": "H. Holden Thorp", "venue": "Science", "date": "2023-01-26", "year": 2023, "cited": 1402, "type": "editorial", "url": "https://doi.org/10.1126/science.adg7879", "conclusion": "《Science》主编社论明确反对将 ChatGPT 列为论文作者，指出生成式 AI 虽能娱乐性产出文本，但在科学与学术中存在严重的署名、责任与诚信问题，呼吁建立相应规范。", "keywords": ["生成式AI", "学术署名", "科研诚信", "ChatGPT", "责任归属"], "abstract": "In less than 2 months, the artificial intelligence (AI) program ChatGPT has become a cultural sensation. It is freely accessible through a web portal created by the tool’s developer, OpenAI. The program—which automatically creates text based on written prompts—is so popular that it’s likely to be “at capacity right now” if you attempt to use it. When you do get through, ChatGPT provides endless entertainment. I asked it to rewrite the first scene of the classic American play Death of a Salesman , but to feature Princess Elsa from the animated movie Frozen as the main character instead of Willy Loman. The output was an amusing conversation in which Elsa—who has come home from a tough day of selling—is told by her son Happy, “Come on, Mom. You’re Elsa from Frozen . You have ice powers and you’re a queen. You’re unstoppable.” Mash-ups like this are certainly fun, but there are serious implications for generative AI programs like ChatGPT in science and academia."}, {"oa_id": "W4385878593", "title": "New Era of Artificial Intelligence in Education: Towards a Sustainable Multifaceted Revolution", "authors": "Firuz Kamalov 等", "venue": "Sustainability", "date": "2023-08-16", "year": 2023, "cited": 950, "type": "article", "url": "https://doi.org/10.3390/su151612451", "conclusion": "综述 AI 在教育中的应用、优势与挑战，聚焦师生协作学习、智能辅导、自动评估与个性化学习，主张在拥抱技术的同时设置防护栏以防滥用，走向可持续的多维教育变革。", "keywords": ["人工智能教育", "智能辅导系统", "个性化学习", "自动评估", "教育伦理"], "abstract": "The recent high performance of ChatGPT on several standardized academic tests has thrust the topic of artificial intelligence (AI) into the mainstream conversation about the future of education. As deep learning is poised to shift the teaching paradigm, it is essential to have a clear understanding of its effects on the current education system to ensure sustainable development and deployment of AI-driven technologies at schools and universities. This research aims to investigate the potential impact of AI on education through review and analysis of the existing literature across three major axes: applications, advantages, and challenges. Our review focuses on the use of artificial intelligence in collaborative teacher–student learning, intelligent tutoring systems, automated assessment, and personalized learning. We also report on the potential negative aspects, ethical issues, and possible future routes for AI implementation in education. Ultimately, we find that the only way forward is to embrace the new technology, while implementing guardrails to prevent its abuse."}, {"oa_id": "W4322761615", "title": "The Role of ChatGPT, Generative Language Models, and Artificial Intelligence in Medical Education: A Conversation With ChatGPT and a Call for Papers", "authors": "Günther Eysenbach", "venue": "JMIR Medical Education", "date": "2023-03-02", "year": 2023, "cited": 846, "type": "paratext", "url": "https://doi.org/10.2196/46885", "conclusion": "通过研究者与 ChatGPT 的对话展示其在医学教育中的潜力（虚拟病人、测验、课程大纲生成），同时暴露大模型“幻觉”编造参考文献等问题，强调提示工程与学术诚信检测的重要性。", "keywords": ["ChatGPT", "医学教育", "虚拟病人", "提示工程", "学术诚信"], "abstract": "ChatGPT is a generative language model tool launched by OpenAI on November 30, 2022, enabling the public to converse with a machine on a broad range of topics. In January 2023, ChatGPT reached over 100 million users, making it the fastest-growing consumer application to date. This interview with ChatGPT is part 2 of a larger interview with ChatGPT. It provides a snapshot of the current capabilities of ChatGPT and illustrates the vast potential for medical education, research, and practice but also hints at current problems and limitations. In this conversation with Gunther Eysenbach, the founder and publisher of JMIR Publications, ChatGPT generated some ideas on how to use chatbots in medical education. It also illustrated its capabilities to generate a virtual patient simulation and quizzes for medical students; critiqued a simulated doctor-patient communication and attempts to summarize a research article (which turned out to be fabricated); commented on methods to detect machine-generated text to ensure academic integrity; generated a curriculum for health professionals to learn about artificial intelligence (AI); and helped to draft a call for papers for a new theme issue to be launched in JMIR Medical Education on ChatGPT. The conversation also highlighted the importance of proper \"prompting.\" Although the language generator does make occasional mistakes, it admits these when challenged. The well-known disturbing tendency of large language models to hallucinate became evident when ChatGPT fabricated references. The interview provides a glimpse into the capabilities and limitations of ChatGPT and the future of AI-supported medical education. Due to the impact of this new technology on medical education, JMIR Medical Education is launching a call for papers for a new e-collection and theme issue. The initial draft of the call for papers was entirely machine generated by ChatGPT, but will be edited by the human guest editors of the theme issue."}, {"oa_id": "W2912483755", "title": "Emotional Expressions Reconsidered: Challenges to Inferring Emotion From Human Facial Movements", "authors": "Lisa Feldman Barrett 等", "venue": "Psychological Science in the Public Interest", "date": "2019-07-01", "year": 2019, "cited": 1708, "type": "article", "url": "https://doi.org/10.1177/1529100619832930", "conclusion": "批判性审视“面部表情可知情绪”这一普遍假设，指出同一表情在不同文化、情境与个体间含义差异巨大且常表达非情绪信息，呼吁 AI 与计算机视觉在情绪识别上采用更严谨、情境化的研究。", "keywords": ["情绪识别", "面部表情", "计算机视觉", "情境化", "跨文化差异"], "abstract": "It is commonly assumed that a person’s emotional state can be readily inferred from his or her facial movements, typically called emotional expressions or facial expressions . This assumption influences legal judgments, policy decisions, national security protocols, and educational practices; guides the diagnosis and treatment of psychiatric illness, as well as the development of commercial applications; and pervades everyday social interactions as well as research in other scientific fields such as artificial intelligence, neuroscience, and computer vision. In this article, we survey examples of this widespread assumption, which we refer to as the common view , and we then examine the scientific evidence that tests this view, focusing on the six most popular emotion categories used by consumers of emotion research: anger, disgust, fear, happiness, sadness, and surprise. The available scientific evidence suggests that people do sometimes smile when happy, frown when sad, scowl when angry, and so on, as proposed by the common view, more than what would be expected by chance. Yet how people communicate anger, disgust, fear, happiness, sadness, and surprise varies substantially across cultures, situations, and even across people within a single situation. Furthermore, similar configurations of facial movements variably express instances of more than one emotion category. In fact, a given configuration of facial movements, such as a scowl, often communicates something other than an emotional state. Scientists agree that facial movements convey a range of information and are important for social communication, emotional or otherwise. But our review suggests an urgent need for research that examines how people actually move their faces to express emotions and other social information in the variety of contexts that make up everyday life, as well as careful study of the mechanisms by which people perceive instances of emotion in one another. We make specific research recommendations that will yield a more valid picture of how people move their faces to express emotions and how they infer emotional meaning from facial movements in situations of everyday life. This research is crucial to provide consumers of emotion research with the translational information they require."}, {"oa_id": "W2894771803", "title": "Introducing WESAD, a Multimodal Dataset for Wearable Stress and Affect Detection", "authors": "Philip Schmidt 等", "venue": "", "date": "2018-10-02", "year": 2018, "cited": 1193, "type": "conference-paper", "url": "https://doi.org/10.1145/3242969.3242985", "conclusion": "发布公开的 WESAD 多模态可穿戴数据集（生理+运动信号，含中性/压力/愉悦三态）并建立机器学习基准，腕部与胸部设备对压力/情绪分类准确率最高分别达 93% 与 80%，推动可穿戴情绪检测研究。", "keywords": ["情感计算", "可穿戴设备", "多模态数据", "压力检测", "机器学习基准"], "abstract": "Affect recognition aims to detect a person's affective state based on observables, with the goal to e.g. improve human-computer interaction. Long-term stress is known to have severe implications on wellbeing, which call for continuous and automated stress monitoring systems. However, the affective computing community lacks commonly used standard datasets for wearable stress detection which a) provide multimodal high-quality data, and b) include multiple affective states. Therefore, we introduce WESAD, a new publicly available dataset for wearable stress and affect detection. This multimodal dataset features physiological and motion data, recorded from both a wrist- and a chest-worn device, of 15 subjects during a lab study. The following sensor modalities are included: blood volume pulse, electrocardiogram, electrodermal activity, electromyogram, respiration, body temperature, and three-axis acceleration. Moreover, the dataset bridges the gap between previous lab studies on stress and emotions, by containing three different affective states (neutral, stress, amusement). In addition, self-reports of the subjects, which were obtained using several established questionnaires, are contained in the dataset. Furthermore, a benchmark is created on the dataset, using well-known features and standard machine learning methods. Considering the three-class classification problem ( baseline vs. stress vs. amusement ), we achieved classification accuracies of up to 80%,. In the binary case ( stress vs. non-stress ), accuracies of up to 93%, were reached. Finally, we provide a detailed analysis and comparison of the two device locations ( chest vs. wrist ) as well as the different sensor modalities."}, {"oa_id": "W2963963856", "title": "Neural Responding Machine for Short-Text Conversation", "authors": "Lifeng Shang 等", "venue": "", "date": "2015-01-01", "year": 2015, "cited": 1052, "type": "conference-paper", "url": "https://doi.org/10.3115/v1/p15-1152", "conclusion": "提出“神经响应机”，用神经网络对短文本对话建模以生成回复，是早期将深度学习用于开放域对话系统的代表工作，为后续聊天机器人奠定方法基础。", "keywords": ["对话系统", "短文本", "神经网络", "自然语言处理", "生成式回复"], "abstract": "Lifeng Shang, Zhengdong Lu, Hang Li. Proceedings of the 53rd Annual Meeting of the Association for Computational Linguistics and the 7th International Joint Conference on Natural Language Processing (Volume 1: Long Papers). 2015."}, {"oa_id": "W2132889650", "title": "EEG-Based Emotion Recognition in Music Listening", "authors": "Yuan‐Pin Lin 等", "venue": "IEEE Transactions on Biomedical Engineering", "date": "2010-05-12", "year": 2010, "cited": 1028, "type": "article", "url": "https://doi.org/10.1109/tbme.2010.2048568", "conclusion": "用机器学习对听音乐时的脑电（EEG）信号分类四种情绪，平均准确率约 82%，并识别出跨被试稳定的前额/顶叶情绪特征，展示了基于脑电的非侵入式情绪评估可行路径。", "keywords": ["脑电EEG", "情绪识别", "音乐", "支持向量机", "神经反馈"], "abstract": "Ongoing brain activity can be recorded as electroencephalograph (EEG) to discover the links between emotional states and brain activity. This study applied machine-learning algorithms to categorize EEG dynamics according to subject self-reported emotional states during music listening. A framework was proposed to optimize EEG-based emotion recognition by systematically 1) seeking emotion-specific EEG features and 2) exploring the efficacy of the classifiers. Support vector machine was employed to classify four emotional states (joy, anger, sadness, and pleasure) and obtained an averaged classification accuracy of 82.29% +/- 3.06% across 26 subjects. Further, this study identified 30 subject-independent features that were most relevant to emotional processing across subjects and explored the feasibility of using fewer electrodes to characterize the EEG dynamics during music listening. The identified features were primarily derived from electrodes placed near the frontal and the parietal lobes, consistent with many of the findings in the literature. This study might lead to a practical system for noninvasive assessment of the emotional states in practical or clinical applications."}]}, {"label": "心理学", "items": [{"oa_id": "W2942858056", "title": "Resistance to Medical Artificial Intelligence", "authors": "Chiara Longoni 等", "venue": "Journal of Consumer Research", "date": "2019-04-23", "year": 2019, "cited": 1772, "type": "article", "url": "https://doi.org/10.1093/jcr/ucz013", "conclusion": "通过系列实验发现消费者抵触医疗 AI，根源在于“独特性忽视”——担心 AI 无法顾及自身独特情况；当 AI 被框定为个性化、服务于他人或仅作辅助而非替代医生时，抵触显著下降。", "keywords": ["医疗AI", "算法抵触", "独特性忽视", "消费者心理", "自动化接受度"], "abstract": "Abstract Artificial intelligence (AI) is revolutionizing healthcare, but little is known about consumer receptivity to AI in medicine. Consumers are reluctant to utilize healthcare provided by AI in real and hypothetical choices, separate and joint evaluations. Consumers are less likely to utilize healthcare (study 1), exhibit lower reservation prices for healthcare (study 2), are less sensitive to differences in provider performance (studies 3A–3C), and derive negative utility if a provider is automated rather than human (study 4). Uniqueness neglect, a concern that AI providers are less able than human providers to account for consumers’ unique characteristics and circumstances, drives consumer resistance to medical AI. Indeed, resistance to medical AI is stronger for consumers who perceive themselves to be more unique (study 5). Uniqueness neglect mediates resistance to medical AI (study 6), and is eliminated when AI provides care (a) that is framed as personalized (study 7), (b) to consumers other than the self (study 8), or (c) that only supports, rather than replaces, a decision made by a human healthcare provider (study 9). These findings make contributions to the psychology of automation and medical decision making, and suggest interventions to increase consumer acceptance of AI in medicine."}, {"oa_id": "W2745497104", "title": "AffectNet: A Database for Facial Expression, Valence, and Arousal Computing in the Wild", "authors": "Ali Mollahosseini 等", "venue": "IEEE Transactions on Affective Computing", "date": "2017-08-21", "year": 2017, "cited": 2192, "type": "article", "url": "https://doi.org/10.1109/taffc.2017.2740923", "conclusion": "构建当时最大规模的“野外”人脸情绪数据库（超 100 万张图），同时标注七类离散表情与效价—唤醒连续维度，并以深度神经网络建立基线，推动自然场景下自动表情识别研究。", "keywords": ["情感计算", "面部表情", "效价-唤醒", "深度学习", "大规模数据库"], "abstract": "Automated affective computing in the wild setting is a challenging problem in computer vision. Existing annotated databases of facial expressions in the wild are small and mostly cover discrete emotions (aka the categorical model). There are very limited annotated facial databases for affective computing in the continuous dimensional model (e.g., valence and arousal). To meet this need, we collected, annotated, and prepared for public distribution a new database of facial emotions in the wild (called AffectNet). AffectNet contains more than 1,000,000 facial images from the Internet by querying three major search engines using 1,250 emotion related keywords in six different languages. About half of the retrieved images were manually annotated for the presence of seven discrete facial expressions and the intensity of valence and arousal. AffectNet is by far the largest database of facial expression, valence, and arousal in the wild enabling research in automated facial expression recognition in two different emotion models. Two baseline deep neural networks are used to classify images in the categorical model and predict the intensity of valence and arousal. Various evaluation metrics show that our deep neural network baselines can perform better than conventional machine learning methods and off-the-shelf facial expression recognition systems."}, {"oa_id": "W2915893085", "title": "Deep learning for electroencephalogram (EEG) classification tasks: a review", "authors": "Alexander Craik 等", "venue": "Journal of Neural Engineering", "date": "2019-02-26", "year": 2019, "cited": 1675, "type": "article", "url": "https://doi.org/10.1088/1741-2552/ab0ab5", "conclusion": "系统综述 90 项将深度学习用于脑电（EEG）分类的研究，归纳出情绪识别、运动想象、精神负荷、癫痫检测等任务，指出 CNN/RNN/深度信念网络优于传统方法，并比较了输入形式与网络结构。", "keywords": ["深度学习", "脑电EEG", "脑机接口", "系统综述", "神经工程"], "abstract": "OBJECTIVE: Electroencephalography (EEG) analysis has been an important tool in neuroscience with applications in neuroscience, neural engineering (e.g. Brain-computer interfaces, BCI's), and even commercial applications. Many of the analytical tools used in EEG studies have used machine learning to uncover relevant information for neural classification and neuroimaging. Recently, the availability of large EEG data sets and advances in machine learning have both led to the deployment of deep learning architectures, especially in the analysis of EEG signals and in understanding the information it may contain for brain functionality. The robust automatic classification of these signals is an important step towards making the use of EEG more practical in many applications and less reliant on trained professionals. Towards this goal, a systematic review of the literature on deep learning applications to EEG classification was performed to address the following critical questions: (1) Which EEG classification tasks have been explored with deep learning? (2) What input formulations have been used for training the deep networks? (3) Are there specific deep learning network structures suitable for specific types of tasks? APPROACH: A systematic literature review of EEG classification using deep learning was performed on Web of Science and PubMed databases, resulting in 90 identified studies. Those studies were analyzed based on type of task, EEG preprocessing methods, input type, and deep learning architecture. MAIN RESULTS: For EEG classification tasks, convolutional neural networks, recurrent neural networks, deep belief networks outperform stacked auto-encoders and multi-layer perceptron neural networks in classification accuracy. The tasks that used deep learning fell into five general groups: emotion recognition, motor imagery, mental workload, seizure detection, event related potential detection, and sleep scoring. For each type of task, we describe the specific input formulation, major characteristics, and end classifier recommendations found through this review. SIGNIFICANCE: This review summarizes the current practices and performance outcomes in the use of deep learning for EEG classification. Practical suggestions on the selection of many hyperparameters are provided in the hope that they will promote or guide the deployment of deep learning to EEG datasets in future research."}, {"oa_id": "W2895995041", "title": "An Empathy-Driven, Conversational Artificial Intelligence Agent (Wysa) for Digital Mental Well-Being: Real-World Data Evaluation Mixed-Methods Study", "authors": "Becky Inkster 等", "venue": "JMIR mhealth and uhealth", "date": "2018-10-18", "year": 2018, "cited": 1006, "type": "article", "url": "https://doi.org/10.2196/12106", "conclusion": "对共情驱动的心理健康对话机器人 Wysa 进行真实世界数据评估，发现高使用强度用户的抑郁症状自评改善更明显，证明 AI 对话应用可作为专业治疗之外的中间支持，但不可取代人工。", "keywords": ["心理健康", "聊天机器人", "共情AI", "数字干预", "抑郁"], "abstract": "BACKGROUND: A World Health Organization 2017 report stated that major depression affects almost 5% of the human population. Major depression is associated with impaired psychosocial functioning and reduced quality of life. Challenges such as shortage of mental health personnel, long waiting times, perceived stigma, and lower government spends pose barriers to the alleviation of mental health problems. Face-to-face psychotherapy alone provides only point-in-time support and cannot scale quickly enough to address this growing global public health challenge. Artificial intelligence (AI)-enabled, empathetic, and evidence-driven conversational mobile app technologies could play an active role in filling this gap by increasing adoption and enabling reach. Although such a technology can help manage these barriers, they should never replace time with a health care professional for more severe mental health problems. However, app technologies could act as a supplementary or intermediate support system. Mobile mental well-being apps need to uphold privacy and foster both short- and long-term positive outcomes. OBJECTIVE: This study aimed to present a preliminary real-world data evaluation of the effectiveness and engagement levels of an AI-enabled, empathetic, text-based conversational mobile mental well-being app, Wysa, on users with self-reported symptoms of depression. METHODS: In the study, a group of anonymous global users were observed who voluntarily installed the Wysa app, engaged in text-based messaging, and self-reported symptoms of depression using the Patient Health Questionnaire-9. On the basis of the extent of app usage on and between 2 consecutive screening time points, 2 distinct groups of users (high users and low users) emerged. The study used mixed-methods approach to evaluate the impact and engagement levels among these users. The quantitative analysis measured the app impact by comparing the average improvement in symptoms of depression between high and low users. The qualitative analysis measured the app engagement and experience by analyzing in-app user feedback and evaluated the performance of a machine learning classifier to detect user objections during conversations. RESULTS: The average mood improvement (ie, difference in pre- and post-self-reported depression scores) between the groups (ie, high vs low users; n=108 and n=21, respectively) revealed that the high users group had significantly higher average improvement (mean 5.84 [SD 6.66]) compared with the low users group (mean 3.52 [SD 6.15]); Mann-Whitney P=.03 and with a moderate effect size of 0.63. Moreover, 67.7% of user-provided feedback responses found the app experience helpful and encouraging. CONCLUSIONS: The real-world data evaluation findings on the effectiveness and engagement levels of Wysa app on users with self-reported symptoms of depression show promise. However, further work is required to validate these initial findings in much larger samples and across longer periods."}, {"oa_id": "W2912581524", "title": "Machine learning in mental health: a scoping review of methods and applications", "authors": "Adrian Shatte 等", "venue": "Psychological Medicine", "date": "2019-02-12", "year": 2019, "cited": 994, "type": "article", "url": "https://doi.org/10.1017/s0033291719000151", "conclusion": "范围综述 300 篇文献，将心理健康领域的机器学习应用归纳为检测诊断、预后治疗、公共卫生、研究管理四大方向，指出当前过度集中于诊断检测，呼吁拓展到其他心理环节。", "keywords": ["机器学习", "心理健康", "范围综述", "辅助诊断", "抑郁"], "abstract": "BACKGROUND: This paper aims to synthesise the literature on machine learning (ML) and big data applications for mental health, highlighting current research and applications in practice. METHODS: We employed a scoping review methodology to rapidly map the field of ML in mental health. Eight health and information technology research databases were searched for papers covering this domain. Articles were assessed by two reviewers, and data were extracted on the article's mental health application, ML technique, data type, and study results. Articles were then synthesised via narrative review. RESULTS: Three hundred papers focusing on the application of ML to mental health were identified. Four main application domains emerged in the literature, including: (i) detection and diagnosis; (ii) prognosis, treatment and support; (iii) public health, and; (iv) research and clinical administration. The most common mental health conditions addressed included depression, schizophrenia, and Alzheimer's disease. ML techniques used included support vector machines, decision trees, neural networks, latent Dirichlet allocation, and clustering. CONCLUSIONS: Overall, the application of ML to mental health has demonstrated a range of benefits across the areas of diagnosis, treatment and support, research, and clinical administration. With the majority of studies identified focusing on the detection and diagnosis of mental health conditions, it is evident that there is significant room for the application of ML to other areas of psychology and mental health. The challenges of using ML techniques are discussed, as well as opportunities to improve and advance the field."}, {"oa_id": "W2787427645", "title": "Machine Learning Approaches for Clinical Psychology and Psychiatry", "authors": "Dominic Dwyer 等", "venue": "Annual Review of Clinical Psychology", "date": "2018-02-05", "year": 2018, "cited": 959, "type": "article", "url": "https://doi.org/10.1146/annurev-clinpsy-032816-045037", "conclusion": "面向临床心理与精神科读者介绍机器学习如何从多维数据学习可泛化预测，批判传统统计范式局限，并以证据说明其在诊断、预后与治疗决策中的潜力与转化挑战。", "keywords": ["机器学习", "临床心理学", "精神病学", "预测模型", "临床决策"], "abstract": "Machine learning approaches for clinical psychology and psychiatry explicitly focus on learning statistical functions from multidimensional data sets to make generalizable predictions about individuals. The goal of this review is to provide an accessible understanding of why this approach is important for future practice given its potential to augment decisions associated with the diagnosis, prognosis, and treatment of people suffering from mental illness using clinical and biological data. To this end, the limitations of current statistical paradigms in mental health research are critiqued, and an introduction is provided to critical machine learning methods used in clinical studies. A selective literature review is then presented aiming to reinforce the usefulness of machine learning methods and provide evidence of their potential. In the context of promising initial results, the current limitations of machine learning approaches are addressed, and considerations for future clinical translation are outlined."}, {"oa_id": "W2520441859", "title": "Personal Sensing: Understanding Mental Health Using Ubiquitous Sensors and Machine Learning", "authors": "David C. Mohr 等", "venue": "Annual Review of Clinical Psychology", "date": "2017-04-04", "year": 2017, "cited": 828, "type": "article", "url": "https://doi.org/10.1146/annurev-clinpsy-032816-044949", "conclusion": "提出“个人感知”框架，利用手机、可穿戴与社交媒体等日常传感器数据推断行为、情绪与特质，并给出从原始信号到心理状态标志的分层模型，展望其在心理研究与风险监测中的应用。", "keywords": ["个人感知", "移动健康", "泛在感知", "智能手机", "心理监测"], "abstract": "Sensors in everyday devices, such as our phones, wearables, and computers, leave a stream of digital traces. Personal sensing refers to collecting and analyzing data from sensors embedded in the context of daily life with the aim of identifying human behaviors, thoughts, feelings, and traits. This article provides a critical review of personal sensing research related to mental health, focused principally on smartphones, but also including studies of wearables, social media, and computers. We provide a layered, hierarchical model for translating raw sensor data into markers of behaviors and states related to mental health. Also discussed are research methods as well as challenges, including privacy and problems of dimensionality. Although personal sensing is still in its infancy, it holds great promise as a method for conducting mental health research and as a clinical tool for monitoring at-risk populations and providing the foundation for the next generation of mobile health (or mHealth) interventions."}, {"oa_id": "W2738672149", "title": "Reliable Crowdsourcing and Deep Locality-Preserving Learning for Expression Recognition in the Wild", "authors": "Shan Li 等", "venue": "", "date": "2017-07-01", "year": 2017, "cited": 1340, "type": "conference-paper", "url": "https://doi.org/10.1109/cvpr.2017.277", "conclusion": "发布含约 3 万张图、首次标注“复合表情”的野外人脸库 RAF-DB（用 EM 算法滤除不可靠众包标签），并提出保局部深度卷积网络 DLP-CNN，在基础与复合表情识别上均超越已有方法。", "keywords": ["复合表情", "众包标注", "深度学习", "人脸识别", "野外数据"], "abstract": "Past research on facial expressions have used relatively limited datasets, which makes it unclear whether current methods can be employed in real world. In this paper, we present a novel database, RAF-DB, which contains about 30000 facial images from thousands of individuals. Each image has been individually labeled about 40 times, then EM algorithm was used to filter out unreliable labels. Crowdsourcing reveals that real-world faces often express compound emotions, or even mixture ones. For all we know, RAF-DB is the first database that contains compound expressions in the wild. Our cross-database study shows that the action units of basic emotions in RAF-DB are much more diverse than, or even deviate from, those of lab-controlled ones. To address this problem, we propose a new DLP-CNN (Deep Locality-Preserving CNN) method, which aims to enhance the discriminative power of deep features by preserving the locality closeness while maximizing the inter-class scatters. The benchmark experiments on the 7-class basic expressions and 11-class compound expressions, as well as the additional experiments on SFEW and CK+ databases, show that the proposed DLP-CNN outperforms the state-of-the-art handcrafted features and deep learning based methods for the expression recognition in the wild."}, {"oa_id": "W2889335577", "title": "Using Psychological Artificial Intelligence (Tess) to Relieve Symptoms of Depression and Anxiety: Randomized Controlled Trial", "authors": "Russell Fulmer 等", "venue": "JMIR Mental Health", "date": "2018-08-27", "year": 2018, "cited": 714, "type": "article", "url": "https://doi.org/10.2196/mental.9782", "conclusion": "随机对照试验显示，整合性心理 AI 聊天机器人 Tess 在 2–4 周内显著缓解大学生的抑郁与焦虑症状且零脱落，证明文本 CBT 聊天机器人是低成本、可及的心理支持方案。", "keywords": ["聊天机器人", "认知行为疗法", "随机对照试验", "抑郁焦虑", "心理AI"], "abstract": "BACKGROUND: Students in need of mental health care face many barriers including cost, location, availability, and stigma. Studies show that computer-assisted therapy and 1 conversational chatbot delivering cognitive behavioral therapy (CBT) offer a less-intensive and more cost-effective alternative for treating depression and anxiety. Although CBT is one of the most effective treatment methods, applying an integrative approach has been linked to equally effective posttreatment improvement. Integrative psychological artificial intelligence (AI) offers a scalable solution as the demand for affordable, convenient, lasting, and secure support grows. OBJECTIVE: This study aimed to assess the feasibility and efficacy of using an integrative psychological AI, Tess, to reduce self-identified symptoms of depression and anxiety in college students. METHODS: In this randomized controlled trial, 75 participants were recruited from 15 universities across the United States. All participants completed Web-based surveys, including the Patient Health Questionnaire (PHQ-9), Generalized Anxiety Disorder Scale (GAD-7), and Positive and Negative Affect Scale (PANAS) at baseline and 2 to 4 weeks later (T2). The 2 test groups consisted of 50 participants in total and were randomized to receive unlimited access to Tess for either 2 weeks (n=24) or 4 weeks (n=26). The information-only control group participants (n=24) received an electronic link to the National Institute of Mental Health's (NIMH) eBook on depression among college students and were only granted access to Tess after completion of the study. RESULTS: A sample of 74 participants completed this study with 0% attrition from the test group and less than 1% attrition from the control group (1/24). The average age of participants was 22.9 years, with 70% of participants being female (52/74), mostly Asian (37/74, 51%), and white (32/74, 41%). Group 1 received unlimited access to Tess, with daily check-ins for 2 weeks. Group 2 received unlimited access to Tess with biweekly check-ins for 4 weeks. The information-only control group was provided with an electronic link to the NIMH's eBook. Multivariate analysis of covariance was conducted. We used an alpha level of .05 for all statistical tests. Results revealed a statistically significant difference between the control group and group 1, such that group 1 reported a significant reduction in symptoms of depression as measured by the PHQ-9 (P=.03), whereas those in the control group did not. A statistically significant difference was found between the control group and both test groups 1 and 2 for symptoms of anxiety as measured by the GAD-7. Group 1 (P=.045) and group 2 (P=.02) reported a significant reduction in symptoms of anxiety, whereas the control group did not. A statistically significant difference was found on the PANAS between the control group and group 1 (P=.03) and suggests that Tess did impact scores. CONCLUSIONS: This study offers evidence that AI can serve as a cost-effective and accessible therapeutic agent. Although not designed to appropriate the role of a trained therapist, integrative psychological AI emerges as a feasible option for delivering support. TRIAL REGISTRATION: International Standard Randomized Controlled Trial Number: ISRCTN61214172; https://doi.org/10.1186/ISRCTN61214172."}, {"oa_id": "W2625297138", "title": "Automatic speech emotion recognition using recurrent neural networks with local attention", "authors": "Seyedmahdad Mirsamadi 等", "venue": "", "date": "2017-03-01", "year": 2017, "cited": 735, "type": "conference-paper", "url": "https://doi.org/10.1109/icassp.2017.7952552", "conclusion": "用带局部注意力的循环神经网络自动学习语音中与情绪相关的声学特征并按时序聚合，在 IEMOCAP 语料上比已有情绪识别算法更准确，提升语音情绪识别性能。", "keywords": ["语音情绪识别", "循环神经网络", "注意力机制", "特征学习", "时序建模"], "abstract": "Automatic emotion recognition from speech is a challenging task which relies heavily on the effectiveness of the speech features used for classification. In this work, we study the use of deep learning to automatically discover emotionally relevant features from speech. It is shown that using a deep recurrent neural network, we can learn both the short-time frame-level acoustic features that are emotionally relevant, as well as an appropriate temporal aggregation of those features into a compact utterance-level representation. Moreover, we propose a novel strategy for feature pooling over time which uses local attention in order to focus on specific regions of a speech signal that are more emotionally salient. The proposed solution is evaluated on the IEMOCAP corpus, and is shown to provide more accurate predictions compared to existing emotion recognition algorithms."}]}, {"label": "社会学", "items": [{"oa_id": "W2891503716", "title": "Peeking Inside the Black-Box: A Survey on Explainable Artificial Intelligence (XAI)", "authors": "Amina Adadi 等", "venue": "IEEE Access", "date": "2018-01-01", "year": 2018, "cited": 5926, "type": "article", "url": "https://doi.org/10.1109/access.2018.2870052", "conclusion": "综述可解释人工智能（XAI）研究，指出 AI 系统的“黑箱”特性阻碍信任与透明，XAI 是 AI 持续健康发展的前提，并为研究者与从业者提供该新兴领域的入口与主要研究脉络。", "keywords": ["可解释AI", "算法透明", "黑箱", "算法信任", "负责任AI"], "abstract": "At the dawn of the fourth industrial revolution, we are witnessing a fast and widespread adoption of artificial intelligence (AI) in our daily life, which contributes to accelerating the shift towards a more algorithmic society. However, even with such unprecedented advancements, a key impediment to the use of AI-based systems is that they often lack transparency. Indeed, the black-box nature of these systems allows powerful predictions, but it cannot be directly explained. This issue has triggered a new debate on explainable AI (XAI). A research field holds substantial promise for improving trust and transparency of AI-based systems. It is recognized as the sine qua non for AI to continue making steady progress without disruption. This survey provides an entry point for interested researchers and practitioners to learn key aspects of the young and rapidly growing body of research related to XAI. Through the lens of the literature, we review the existing approaches regarding the topic, discuss trends surrounding its sphere, and present major research trajectories."}, {"oa_id": "W2099813784", "title": "VADER: A Parsimonious Rule-Based Model for Sentiment Analysis of Social Media Text", "authors": "Cecelia Hutto 等", "venue": "Proceedings of the International AAAI Conference on Web and Social Media", "date": "2014-05-16", "year": 2014, "cited": 5830, "type": "conference-paper", "url": "https://doi.org/10.1609/icwsm.v8i1.14550", "conclusion": "提出轻量规则模型 VADER 用于社交媒体情感分析，在推文情感强度判断上优于 LIWC、SVM 等基准乃至单个人工标注者，且跨语境泛化更好，成为社交媒体情绪研究常用工具。", "keywords": ["情感分析", "社交媒体", "规则模型", "VADER", "文本挖掘"], "abstract": "The inherent nature of social media content poses serious challenges to practical applications of sentiment analysis. We present VADER, a simple rule-based model for general sentiment analysis, and compare its effectiveness to eleven typical state-of-practice benchmarks including LIWC, ANEW, the General Inquirer, SentiWordNet, and machine learning oriented techniques relying on Naive Bayes, Maximum Entropy, and Support Vector Machine (SVM) algorithms. Using a combination of qualitative and quantitative methods, we first construct and empirically validate a gold-standard list of lexical features (along with their associated sentiment intensity measures) which are specifically attuned to sentiment in microblog-like contexts. We then combine these lexical features with consideration for five general rules that embody grammatical and syntactical conventions for expressing and emphasizing sentiment intensity. Interestingly, using our parsimonious rule-based model to assess the sentiment of tweets, we find that VADER outperforms individual human raters (F1 Classification Accuracy = 0.96 and 0.84, respectively), and generalizes more favorably across contexts than any of our benchmarks."}, {"oa_id": "W2969625533", "title": "Artificial Intelligence (AI): Multidisciplinary perspectives on emerging challenges, opportunities, and agenda for research, practice and policy", "authors": "Yogesh K. Dwivedi 等", "venue": "International Journal of Information Management", "date": "2019-08-27", "year": 2019, "cited": 4129, "type": "article", "url": "https://doi.org/10.1016/j.ijinfomgt.2019.08.002", "conclusion": "汇聚多领域专家视角，系统梳理 AI 在商业管理、政府、公共部门与科技中的机遇、影响与挑战，呼吁学界与政策制定者共同构建 AI 研究与实践议程。", "keywords": ["人工智能治理", "多学科", "政策议程", "社会影响", "数字化转型"], "abstract": "As far back as the industrial revolution, significant development in technical innovation has succeeded in transforming numerous manual tasks and processes that had been in existence for decades where humans had reached the limits of physical capacity. Artificial Intelligence (AI) offers this same transformative potential for the augmentation and potential replacement of human tasks and activities within a wide range of industrial, intellectual and social applications. The pace of change for this new AI technological age is staggering, with new breakthroughs in algorithmic machine learning and autonomous decision-making, engendering new opportunities for continued innovation. The impact of AI could be significant, with industries ranging from: finance, healthcare, manufacturing, retail, supply chain, logistics and utilities, all potentially disrupted by the onset of AI technologies. The study brings together the collective insight from a number of leading expert contributors to highlight the significant opportunities, realistic assessment of impact, challenges and potential research agenda posed by the rapid emergence of AI within a number of domains: business and management, government, public sector, and science and technology. This research offers significant and timely insight to AI technology and its impact on the future of industry and society in general, whilst recognising the societal and industrial influence on pace and direction of AI development."}, {"oa_id": "W2159397589", "title": "Computational Social Science", "authors": "David Lazer 等", "venue": "Science", "date": "2009-02-06", "year": 2009, "cited": 3317, "type": "article", "url": "https://doi.org/10.1126/science.1167742", "conclusion": "标志性短文宣告“计算社会科学”兴起——借助大规模数据收集与分析揭示个体与群体行为模式，为用计算方法研究社会开辟了新范式。", "keywords": ["计算社会科学", "大数据", "行为模式", "社会计算", "新范式"], "abstract": "A field is emerging that leverages the capacity to collect and analyze data at a scale that may reveal patterns of individual and group behaviors."}, {"oa_id": "W3122548859", "title": "How the machine ‘thinks’: Understanding opacity in machine learning algorithms", "authors": "Jenna Burrell", "venue": "Big Data & Society", "date": "2016-01-06", "year": 2016, "cited": 2551, "type": "article", "url": "https://doi.org/10.1177/2053951715622512", "conclusion": "区分算法不透明的三种形式（企业/国家刻意保密、技术文盲、机器学习自身特性），主张识别具体场景中的不透明来源，才能对症下药地选择技术或非技术方案以减少危害。", "keywords": ["算法不透明", "机器学习", "算法审计", "分类排序", "社会后果"], "abstract": "This article considers the issue of opacity as a problem for socially consequential mechanisms of classification and ranking, such as spam filters, credit card fraud detection, search engines, news trends, market segmentation and advertising, insurance or loan qualification, and credit scoring. These mechanisms of classification all frequently rely on computational algorithms, and in many cases on machine learning algorithms to do this work. In this article, I draw a distinction between three forms of opacity: (1) opacity as intentional corporate or state secrecy, (2) opacity as technical illiteracy, and (3) an opacity that arises from the characteristics of machine learning algorithms and the scale required to apply them usefully. The analysis in this article gets inside the algorithms themselves. I cite existing literatures in computer science, known industry practices (as they are publicly presented), and do some testing and manipulation of code as a form of lightweight code audit. I argue that recognizing the distinct forms of opacity that may be coming into play in a given application is a key to determining which of a variety of technical and non-technical solutions could help to prevent harm."}, {"oa_id": "W4247155454", "title": "Artificial Intelligence and Management: The Automation–Augmentation Paradox", "authors": "Sebastian Raisch 等", "venue": "Academy of Management Review", "date": "2021-01-01", "year": 2021, "cited": 1967, "type": "article", "url": "https://doi.org/10.5465/amr.2018.0072", "conclusion": "以悖论视角指出管理中的 AI“自动化”与“增强”不可分割、相互依赖；过度偏向任一方都会产生负面循环，只有兼顾二者才能实现企业与社会的互补共赢。", "keywords": ["人工智能管理", "自动化", "增强", "悖论理论", "人机协作"], "abstract": "Taking three recent business books on artificial intelligence (AI) as a starting point, we explore the automation and augmentation concepts in the management domain. Whereas automation implies that machines take over a human task, augmentation means that humans collaborate closely with machines to perform a task. Taking a normative stance, the three books advise organizations to prioritize augmentation, which they relate to superior performance. Using a more comprehensive paradox theory perspective, we argue that, in the management domain, augmentation cannot be neatly separated from automation. These dual AI applications are interdependent across time and space, creating a paradoxical tension. Overemphasizing either augmentation or automation fuels reinforcing cycles with negative organizational and societal outcomes. However, if organizations adopt a broader perspective comprising both automation and augmentation, they could deal with the tension and achieve complementarities that benefit business and society. Drawing on our insights, we conclude that management scholars need to be involved in research on the use of AI in organizations. We also argue that a substantial change is required in how AI research is currently conducted in order to develop meaningful theory and to provide practice with sound advice."}, {"oa_id": "W2573660794", "title": "Weapons of Math Destruction: How Big Data Increases Inequality and Threatens Democracy", "authors": "Cathy O’Neil", "venue": "", "date": "2016-01-01", "year": 2016, "cited": 1946, "type": "article", "url": "https://bvbr.bib-bvb.de:443/F?func=service&doc_library=BVB01&local_base=BVB01&doc_number=028866887&sequence=000001&line_number=0001&func_code=DB_RECORDS&service_type=MEDIA", "conclusion": "警示日益渗透生活的数学模型往往不透明、不受监管且强化歧视（如按邮编拒贷形成贫困螺旋），呼吁建模者担责、政策制定者加强监管，公众也应更清醒地审视支配自身的算法。", "keywords": ["算法偏见", "大数据", "社会不平等", "算法问责", "民主"], "abstract": "A former Wall Street quant sounds an alarm on the mathematical models that pervade modern life and threaten to rip apart our social fabricWe live in the age of the algorithm. Increasingly, the decisions that affect our liveswhere we go to school, whether we get a car loan, how much we pay for health insuranceare being made not by humans, but by mathematical models. In theory, this should lead to greater fairness: Everyone is judged according to the same rules, and bias is eliminated. But as Cathy ONeil reveals in this urgent and necessary book, the opposite is true. The models being used today are opaque, unregulated, and uncontestable, even when theyre wrong. Most troubling, they reinforce discrimination: If a poor student cant get a loan because a lending model deems him too risky (by virtue of his zip code), hes then cut off from the kind of education that could pull him out of poverty, and a vicious spiral ensues. Models are propping up the lucky and punishing the downtrodden, creating a toxic cocktail for democracy. Welcome to the dark side of Big Data. Tracing the arc of a persons life, ONeil exposes the black box models that shape our future, both as individuals and as a society. These weapons of math destruction score teachers and students, sort rsums, grant (or deny) loans, evaluate workers, target voters, set parole, and monitor our health. ONeil calls on modelers to take more responsibility for their algorithms and on policy makers to regulate their use. But in the end, its up to us to become more savvy about the models that govern our lives. This important book empowers us to ask the tough questions, uncover the truth, and demand change."}, {"oa_id": "W2112031167", "title": "Big Data, new epistemologies and paradigm shifts", "authors": "Rob Kitchin", "venue": "Big Data & Society", "date": "2014-04-01", "year": 2014, "cited": 2296, "type": "article", "url": "https://doi.org/10.1177/2053951714528481", "conclusion": "批判性反思大数据与新分析如何挑战既有认识论、催生“理论终结”等新的经验主义，主张发展情境化、反思性的认识论，以应对数据革命对社科研究的重构。", "keywords": ["大数据", "认识论", "范式转移", "计算社会科学", "方法论反思"], "abstract": "This article examines how the availability of Big Data, coupled with new data analytics, challenges established epistemologies across the sciences, social sciences and humanities, and assesses the extent to which they are engendering paradigm shifts across multiple disciplines. In particular, it critically explores new forms of empiricism that declare ‘the end of theory’, the creation of data-driven rather than knowledge-driven science, and the development of digital humanities and computational social sciences that propose radically different ways to make sense of culture, history, economy and society. It is argued that: (1) Big Data and new data analytics are disruptive innovations which are reconfiguring in many instances how research is conducted; and (2) there is an urgent need for wider critical reflection within the academy on the epistemological implications of the unfolding data revolution, a task that has barely begun to be tackled despite the rapid changes in research practices presently taking place. After critically reviewing emerging epistemological positions, it is contended that a potentially fruitful approach would be the development of a situated, reflexive and contextually nuanced epistemology."}, {"oa_id": "W4366989525", "title": "ChatGPT and the rise of large language models: the new AI-driven infodemic threat in public health", "authors": "Luigi De Angelis 等", "venue": "Frontiers in Public Health", "date": "2023-04-25", "year": 2023, "cited": 647, "type": "article", "url": "https://doi.org/10.3389/fpubh.2023.1166120", "conclusion": "指出以 ChatGPT 为代表的大语言模型能海量生成文本，可能以前所未有的规模放大虚假信息，形成“AI 驱动的信息流行病”这一新型公共健康威胁，亟需快速制定识别与治理政策。", "keywords": ["大语言模型", "信息流行病", "虚假信息", "公共健康", "ChatGPT"], "abstract": "Large Language Models (LLMs) have recently gathered attention with the release of ChatGPT, a user-centered chatbot released by OpenAI. In this perspective article, we retrace the evolution of LLMs to understand the revolution brought by ChatGPT in the artificial intelligence (AI) field. The opportunities offered by LLMs in supporting scientific research are multiple and various models have already been tested in Natural Language Processing (NLP) tasks in this domain. The impact of ChatGPT has been huge for the general public and the research community, with many authors using the chatbot to write part of their articles and some papers even listing ChatGPT as an author. Alarming ethical and practical challenges emerge from the use of LLMs, particularly in the medical field for the potential impact on public health. Infodemic is a trending topic in public health and the ability of LLMs to rapidly produce vast amounts of text could leverage misinformation spread at an unprecedented scale, this could create an \"AI-driven infodemic,\" a novel public health threat. Policies to contrast this phenomenon need to be rapidly elaborated, the inability to accurately detect artificial-intelligence-produced text is an unresolved issue."}, {"oa_id": "W4283170666", "title": "Taxonomy of Risks posed by Language Models", "authors": "Laura Weidinger 等", "venue": "2022 ACM Conference on Fairness, Accountability, and Transparency", "date": "2022-06-20", "year": 2022, "cited": 639, "type": "conference-paper", "url": "https://doi.org/10.1145/3531146.3533088", "conclusion": "提出大语言模型伦理与社会风险的综合分类体系，涵盖歧视排斥、信息危害、虚假信息、恶意使用、人机交互危害、环境社会经济危害六大领域共 21 类风险，并给出缓解方向。", "keywords": ["语言模型风险", "风险分类", "虚假信息", "负责任创新", "算法治理"], "abstract": "Responsible innovation on large-scale Language Models (LMs) requires foresight into and in-depth understanding of the risks these models may pose. This paper develops a comprehensive taxonomy of ethical and social risks associated with LMs. We identify twenty-one risks, drawing on expertise and literature from computer science, linguistics, and the social sciences. We situate these risks in our taxonomy of six risk areas: I. Discrimination, Hate speech and Exclusion, II. Information Hazards, III. Misinformation Harms, IV. Malicious Uses, V. Human-Computer Interaction Harms, and VI. Environmental and Socioeconomic harms. For risks that have already been observed in LMs, the causal mechanism leading to harm, evidence of the risk, and approaches to risk mitigation are discussed. We further describe and analyse risks that have not yet been observed but are anticipated based on assessments of other language technologies, and situate these in the same taxonomy. We underscore that it is the responsibility of organizations to engage with the mitigations we discuss throughout the paper. We close by highlighting challenges and directions for further research on risk evaluation and mitigation with the goal of ensuring that language models are developed responsibly."}]}]};
+
+const WEEK = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+const SECTION_COLORS = {"模型发布/更新": "#6366f1", "产品发布/更新": "#0ea5e9", "行业动态": "#10b981", "论文研究": "#f59e0b", "技巧与观点": "#ec4899"};
+const LIT_FIELD_COLORS = {"传播学": "#8b5cf6", "心理学": "#ec4899", "社会学": "#0d9488"};
+const LIT_QUERIES = {"传播学": "computational communication|AI literacy|ChatGPT|social media|misinformation|algorithmic|recommender|political communication|persuasion|chatbot|large language model|media", "心理学": "machine learning mental health|deep learning depression|chatbot therapy|natural language processing psychotherapy|artificial intelligence psychology|detection suicidality social media|emotion recognition deep learning", "社会学": "large language model misinformation|artificial intelligence society|social media machine learning|computational social science|chatgpt social media|algorithmic bias society|automation labour"};
+
+const ALL_PAPERS = {};   // oa_id -> 论文对象（含 field），用于收藏/历史查表
+
+function todayHuman() {
+  const d = new Date();
+  return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+}
+const TODAY = todayHuman();
+
+function fmtDateHuman(dateStr) {
+  if (!dateStr) return "";
+  const parts = dateStr.split("-");
+  const y = Number(parts[0]), m = Number(parts[1]), d = Number(parts[2]);
+  const w = new Date(y, m - 1, d).getDay();
+  return y + "年" + m + "月" + d + "日 " + WEEK[w];
+}
+function fmtDateShort(dateStr) {
+  if (!dateStr) return "";
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr);
+  if (m) return Number(m[1]) + "年" + Number(m[2]) + "月" + Number(m[3]) + "日";
+  return dateStr;
+}
+function clip(s) {
+  if (!s) return "";
+  return s.length > 60 ? s.slice(0, 59) + "…" : s;
+}
+function esc(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function reconstructAbstract(inv) {
+  if (!inv) return "";
+  let max = -1;
+  for (const k in inv) { for (const p of inv[k]) { if (p > max) max = p; } }
+  const words = new Array(max + 1).fill("");
+  for (const k in inv) { for (const p of inv[k]) { words[p] = k; } }
+  return words.join(" ").replace(/\s+/g, " ").trim();
+}
+
+/* ---------- 收藏 / 历史 本地存储 ---------- */
+function loadFav() { try { return JSON.parse(localStorage.getItem("aihot_fav") || "[]"); } catch (e) { return []; } }
+function saveFav(a) { localStorage.setItem("aihot_fav", JSON.stringify(a)); }
+function loadHist() { try { return JSON.parse(localStorage.getItem("aihot_hist") || "{}"); } catch (e) { return {}; } }
+function saveHist(o) { localStorage.setItem("aihot_hist", JSON.stringify(o)); }
+function isFav(id) { return loadFav().some(function (x) { return x.oa_id === id; }); }
+function updateFavUI() {
+  const f = loadFav();
+  document.querySelectorAll(".fav-star").forEach(function (b) {
+    b.textContent = f.some(function (x) { return x.oa_id === b.dataset.oa; }) ? "★" : "☆";
+  });
+  const fb = document.getElementById("favBtn");
+  if (fb) fb.innerHTML = "⭐ 收藏夹 (" + f.length + ")";
+  const hb = document.getElementById("histBtn");
+  if (hb) hb.innerHTML = "🕘 历史记录 (" + Object.keys(loadHist()).length + ")";
+}
+function recordHist(paper, field) {
+  const h = loadHist();
+  const id = paper.oa_id || paper.url;
+  if (!h[id]) {
+    h[id] = { oa_id: paper.oa_id, title: paper.title, authors: paper.authors,
+      venue: paper.venue, date: paper.date, cited: paper.cited, url: paper.url, field: field, firstSeen: TODAY };
+    saveHist(h);
+  }
+}
+
+function renderPaper(p, field, idx, isLive) {
+  const url = p.url && p.url !== "#" ? p.url : "#";
+  const blank = url !== "#" ? ' target="_blank" rel="noopener noreferrer"' : '';
+  const meta = [p.authors, p.venue, fmtDateShort(p.date)].filter(Boolean).join(" · ");
+  const color = LIT_FIELD_COLORS[field] || "#4f46e5";
+  ALL_PAPERS[p.oa_id || p.url] = Object.assign({ field: field }, p);
+  let h = '<article class="paper" style="--accent:' + color + '">';
+  h += '<div class="top"><span class="num">' + idx + '</span>';
+  h += '<span class="chip cited">被引 ' + (p.cited || 0) + '</span>';
+  if (isLive) h += '<span class="live-tag">实时补充</span>';
+  h += '<button class="fav-star" data-oa="' + esc(p.oa_id || p.url) + '" title="收藏">'
+    + (isFav(p.oa_id || p.url) ? "★" : "☆") + '</button></div>';
+  h += '<h4>' + esc(p.title) + '</h4>';
+  h += '<p class="p-meta">' + esc(meta) + '</p>';
+  if (p.conclusion) {
+    h += '<p class="p-conc"><span class="lbl">核心结论：</span>' + esc(p.conclusion) + '</p>';
+    if (p.keywords && p.keywords.length) {
+      h += '<div class="kw">' + p.keywords.map(function (k) { return '<span class="kw-chip">' + esc(k) + '</span>'; }).join("") + '</div>';
+    }
+  } else if (p.abstract) {
+    const abs = p.abstract.length > 300 ? p.abstract.slice(0, 300) + "…" : p.abstract;
+    h += '<p class="p-abs"><span class="lbl">摘要：</span>' + esc(abs) + '</p>';
+    h += '<p class="note">实时补充 · 原文摘要（英文）。如需我写中文核心结论，可告诉我论文标题。</p>';
+  }
+  h += '<a class="p-go" href="' + esc(url) + '"' + blank + '>查看原文 →</a>';
+  h += '</article>';
+  return h;
+}
+
+/* ---------- 抽屉 ---------- */
+function openDrawer(title, html) {
+  document.getElementById("drawerTitle").textContent = title;
+  document.getElementById("drawerBody").innerHTML = html;
+  document.getElementById("drawerMask").classList.add("show");
+  document.getElementById("drawer").classList.add("show");
+}
+function closeDrawer() {
+  document.getElementById("drawerMask").classList.remove("show");
+  document.getElementById("drawer").classList.remove("show");
+}
+/* ---------- 抽屉：搜索 + 领域筛选 + 相关度排序 ---------- */
+var DRAWER = { items: [], mode: "fav", field: "全部", q: "" };
+
+// 子序列匹配（模糊匹配：关键词的字符按顺序出现即可）
+function subseq(text, term) {
+  if (!term) return false;
+  let i = 0;
+  for (let j = 0; j < text.length && i < term.length; j++) {
+    if (text[j] === term[i]) i++;
+  }
+  return i === term.length;
+}
+
+// 计算单篇文献对检索词的相关度得分（标题/关键词/结论 命中权重更高）
+function scorePaper(p, terms) {
+  if (!terms.length) return 0;
+  const hay = {
+    title: (p.title || "").toLowerCase(),
+    field: (p.field || "").toLowerCase(),
+    kw: (p.keywords || []).join(" ").toLowerCase(),
+    conc: (p.conclusion || "").toLowerCase(),
+    authors: (p.authors || "").toLowerCase(),
+    venue: (p.venue || "").toLowerCase(),
+  };
+  const weights = { title: 10, field: 8, kw: 6, conc: 5, authors: 3, venue: 2 };
+  let total = 0;
+  terms.forEach(function (t) {
+    t = t.toLowerCase();
+    if (!t) return;
+    let best = 0;
+    for (const key in weights) {
+      const text = hay[key];
+      if (text.indexOf(t) !== -1) best = Math.max(best, weights[key]);          // 直接命中
+      else if (t.length >= 2 && subseq(text, t)) best = Math.max(best, weights[key] * 0.5); // 模糊命中
+    }
+    total += best; // 多个词取并集（OR），都命中则得分更高
+  });
+  return total;
+}
+
+function renderDrawerList() {
+  const q = (DRAWER.q || "").trim();
+  const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+  let list = DRAWER.items.slice();
+  if (DRAWER.field !== "全部") list = list.filter(function (p) { return p.field === DRAWER.field; });
+  if (terms.length) {
+    list = list.map(function (p) { return { p: p, s: scorePaper(p, terms) }; })
+      .filter(function (o) { return o.s > 0; })
+      .sort(function (a, b) { return b.s - a.s || (b.p.cited || 0) - (a.p.cited || 0); })
+      .map(function (o) { return o.p; });
+  }
+  const hintEl = document.getElementById("dHint");
+  let hint;
+  if (!list.length) {
+    hint = "没有匹配的结果" + (DRAWER.field !== "全部" ? "（当前筛选：" + DRAWER.field + "）" : "") + "。";
+  } else if (terms.length) {
+    hint = "匹配 " + list.length + " 条，已按相关度排序（命中标题/关键词/结论的排在前面）。";
+  } else {
+    hint = "共 " + list.length + " 条" + (DRAWER.field !== "全部" ? "（" + DRAWER.field + "）" : "");
+  }
+  if (hintEl) hintEl.textContent = hint;
+
+  const listEl = document.getElementById("dList");
+  if (!listEl) return;
+  if (!list.length) {
+    listEl.innerHTML = '<p class="d-empty">没有找到相关内容。试试换个关键词，或切换领域筛选。</p>';
+    return;
+  }
+  const showRank = terms.length > 0;
+  listEl.innerHTML = list.map(function (p, i) {
+    const c = LIT_FIELD_COLORS[p.field] || "#4f46e5";
+    const url = p.url && p.url !== "#" ? p.url : "#";
+    const blank = url !== "#" ? ' target="_blank" rel="noopener noreferrer"' : '';
+    const meta = [p.authors, p.venue, fmtDateShort(p.date)].filter(Boolean).join(" · ");
+    let html = '<div class="d-item"><h4>' + esc(p.title)
+      + (showRank ? '<span class="d-rank">相关度 ' + (i + 1) + '</span>' : '') + '</h4>'
+      + '<p class="d-meta"><span class="field-tag" style="background:' + c + '">' + esc(p.field) + '</span>' + esc(meta) + '</p>';
+    if (DRAWER.mode === "hist" && p.firstSeen) {
+      html += '<p class="d-meta" style="margin-top:-4px;">首次出现：' + esc(p.firstSeen) + '</p>';
+    }
+    html += '<div class="d-actions"><a href="' + esc(url) + '"' + blank + '>查看原文</a>';
+    if (DRAWER.mode === "fav") html += '<button class="rm" data-rm="' + esc(p.oa_id) + '">移除</button>';
+    html += '</div></div>';
+    return html;
+  }).join("");
+}
+
+function buildDrawer() {
+  const title = DRAWER.mode === "fav" ? "⭐ 我的收藏夹" : "🕘 历史记录";
+  let body = "";
+  body += '<div class="d-controls">';
+  body += '<input id="dSearch" class="d-search" type="text" placeholder="搜索标题 / 作者 / 关键词 / 结论（支持中英文）" autocomplete="off">';
+  body += '<div class="d-filters" id="dFilters">';
+  ["全部", "传播学", "心理学", "社会学"].forEach(function (f) {
+    body += '<button class="df' + (f === "全部" ? " active" : "") + '" data-f="' + f + '">' + f + '</button>';
+  });
+  body += '</div><p class="d-hint" id="dHint"></p></div>';
+  body += '<div class="d-list" id="dList"></div>';
+  openDrawer(title + " (" + DRAWER.items.length + ")", body);
+
+  document.getElementById("dSearch").addEventListener("input", function (e) {
+    DRAWER.q = e.target.value; renderDrawerList();
+  });
+  document.querySelectorAll("#dFilters .df").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("#dFilters .df").forEach(function (x) { x.classList.remove("active"); });
+      b.classList.add("active");
+      DRAWER.field = b.dataset.f;
+      renderDrawerList();
+    });
+  });
+  renderDrawerList();
+}
+
+function openFav() {
+  DRAWER = { items: loadFav(), mode: "fav", field: "全部", q: "" };
+  buildDrawer();
+}
+function openHist() {
+  const h = loadHist();
+  const arr = Object.keys(h).map(function (k) { return h[k]; });
+  arr.sort(function (a, b) { return (b.firstSeen || "").localeCompare(a.firstSeen || ""); });
+  DRAWER = { items: arr, mode: "hist", field: "全部", q: "" };
+  buildDrawer();
+}
+function removeFav(id) {
+  saveFav(loadFav().filter(function (x) { return x.oa_id !== id; }));
+  DRAWER.items = DRAWER.items.filter(function (x) { return x.oa_id !== id; });
+  updateFavUI();
+  buildDrawer();
+}
+
+/* ---------- 实时刷新更多 ---------- */
+async function refreshField(i, btn) {
+  const sec = AIHOT_DATA.literature[i];
+  if (!sec) return;
+  const field = sec.label;
+  const q = LIT_QUERIES[field] || "";
+  btn.disabled = true; btn.textContent = "刷新中…";
+  const filter = "title_and_abstract.search:" + q + ",has_abstract:true";
+  const url = "https://api.openalex.org/works?filter=" + encodeURIComponent(filter)
+    + "&sort=cited_by_count:desc&per_page=10"
+    + "&select=id,title,publication_date,publication_year,doi,cited_by_count,authorships,primary_location,abstract_inverted_index,type";
+  try {
+    const r = await fetch(url, { headers: { "User-Agent": "mailto:user@example.com" } });
+    const d = await r.json();
+    const grid = document.getElementById("lit-grid-" + i);
+    let added = 0;
+    let nextIdx = grid.children.length + 1;
+    (d.results || []).forEach(function (w) {
+      const oa = (w.id || "").split("/").pop();
+      if (!oa || ALL_PAPERS[oa]) return;
+      const auths = w.authorships || [];
+      let au = "";
+      if (auths.length) { au = auths[0].author.display_name; if (auths.length > 1) au += " 等"; }
+      const pl = w.primary_location || {};
+      const src = (pl.source && pl.source.display_name) || "";
+      let u = "#";
+      if (w.doi) u = w.doi.startsWith("http") ? w.doi : "https://doi.org/" + w.doi;
+      else if (pl.landing_page_url) u = pl.landing_page_url;
+      const p = { oa_id: oa, title: w.title || "", authors: au, venue: src,
+        date: w.publication_date || "", year: w.publication_year || "",
+        cited: w.cited_by_count || 0, type: w.type || "", url: u,
+        conclusion: "", keywords: [], abstract: reconstructAbstract(w.abstract_inverted_index) };
+      grid.insertAdjacentHTML("beforeend", renderPaper(p, field, nextIdx, true));
+      recordHist(p, field);
+      nextIdx++; added++;
+    });
+    if (added === 0) {
+      const tip = document.createElement("p");
+      tip.className = "lit-empty"; tip.textContent = "已无更多不重复的论文，或本次未获取到新结果。";
+      grid.parentNode.appendChild(tip);
+    }
+    updateFavUI();
+  } catch (e) {
+    alert("刷新失败：可能是网络或浏览器跨域限制。你可稍后重试，或让我帮你重新生成此板块。");
+  } finally {
+    btn.disabled = false; btn.textContent = "🔄 刷新更多";
+  }
+}
+
+/* ---------- 主渲染 ---------- */
+function render() {
+  const D = AIHOT_DATA;
+  const dateHuman = fmtDateHuman(D.date);
+  document.getElementById("heroDate").textContent = dateHuman + " AI 日报";
+  const total = D.total || 0;
+  document.getElementById("heroSub").textContent = "今日共 " + total + " 条 · 五大版块一览";
+  const litTotal = (D.literature || []).reduce(function (a, s) { return a + ((s.items || []).length); }, 0);
+  if (litTotal) document.getElementById("heroSub").textContent += " · 另附学术文献 " + litTotal + " 篇";
+
+  const fb = document.getElementById("heroFallback");
+  if (D.isFallback) fb.innerHTML = '<span class="fallback">当日日报尚未生成，展示最近一期 ' + fmtDateHuman(D.fallbackDate) + '</span>';
+
+  // Hero 统计：学术文献 + 五版块
+  const statsEl = document.getElementById("heroStats");
+  let statsHtml = "";
+  if (litTotal) statsHtml += '<div class="stat"><div class="n">' + litTotal + '</div><div class="l">学术文献</div></div>';
+  statsHtml += D.sections.map(function (s) {
+    return '<div class="stat"><div class="n">' + (s.items ? s.items.length : 0) + '</div><div class="l">' + esc(s.label) + '</div></div>';
+  }).join("");
+  statsEl.innerHTML = statsHtml;
+
+  // 导航：学术文献排第一
+  const navEl = document.getElementById("nav");
+  let navHtml = '<a href="#literature">📚 学术文献</a>';
+  navHtml += D.sections.map(function (s, i) {
+    return '<a href="#sec-' + i + '">' + esc(s.label) + '<span class="badge">' + (s.items ? s.items.length : 0) + '</span></a>';
+  }).join("");
+  navEl.innerHTML = navHtml;
+
+  const content = document.getElementById("content");
+  let html = "";
+
+  // ===== 学术文献速递（第一顺位）=====
+  if (D.literature && D.literature.length) {
+    let lh = '<section class="lit-module" id="literature">';
+    lh += '<div class="lit-head"><span class="lit-icon">📚</span><div><h2>学术文献速递</h2>';
+    lh += '<p class="lit-sub">传播学 · 心理学 · 社会学 中与人工智能相关的研究，按被引等影响力指标精选；每篇附中文核心结论与关键词。点各板块「刷新更多」可实时获取更多高质量论文。</p></div></div>';
+    lh += '<div class="lit-toolbar"><button class="tool-btn" id="favBtn">⭐ 收藏夹 (0)</button>'
+      + '<button class="tool-btn" id="histBtn">🕘 历史记录 (0)</button></div>';
+    D.literature.forEach(function (sec, i) {
+      const color = LIT_FIELD_COLORS[sec.label] || "#4f46e5";
+      lh += '<div class="lit-subsection" id="lit-sec-' + i + '">';
+      lh += '<h3><span class="dot" style="background:' + color + '"></span>' + esc(sec.label)
+        + ' <span style="color:var(--muted);font-weight:500;">(' + (sec.items ? sec.items.length : 0) + ' 篇)</span>'
+        + '<button class="refresh-btn" data-i="' + i + '">🔄 刷新更多</button></h3>';
+      if (!sec.items || sec.items.length === 0) {
+        lh += '<p class="lit-empty">近期暂无匹配文献。</p>';
+      } else {
+        lh += '<div class="paper-grid" id="lit-grid-' + i + '">';
+        sec.items.forEach(function (p, idx) {
+          lh += renderPaper(p, sec.label, idx + 1, false);
+          recordHist(p, sec.label);
+        });
+        lh += '</div>';
+      }
+      lh += '</div>';
+    });
+    lh += '</section>';
+    html += lh;
+  }
+
+  // ===== 五大新闻版块 =====
+  D.sections.forEach(function (s, i) {
+    const color = SECTION_COLORS[s.label] || "#4f46e5";
+    html += '<section class="section" id="sec-' + i + '">';
+    html += '<div class="section-head"><span class="bar" style="background:' + color + '"></span>';
+    html += '<h2>' + esc(s.label) + '</h2>';
+    html += '<span class="cnt">' + (s.items ? s.items.length : 0) + ' 条</span></div>';
+    if (!s.items || s.items.length === 0) {
+      html += '<p class="empty">本版块今日暂无条目。</p>';
+    } else {
+      html += '<div class="grid">';
+      s.items.forEach(function (it) {
+        const url = it.url && it.url !== "#" ? it.url : "#";
+        const blank = url !== "#" ? ' target="_blank" rel="noopener noreferrer"' : '';
+        html += '<article class="card" style="--accent:' + color + '">';
+        html += '<div class="top"><span class="num">' + it.number + '</span>';
+        html += '<span class="chip" title="' + esc(it.sourceName) + '">' + esc(it.sourceName) + '</span></div>';
+        html += '<h3>' + esc(it.title) + '</h3>';
+        html += '<p class="summary">' + esc(clip(it.summary)) + '</p>';
+        html += '<a class="go" href="' + esc(url) + '"' + blank + '>阅读原文 →</a>';
+        html += '</article>';
+      });
+      html += '</div>';
+    }
+    html += '</section>';
+  });
+
+  if (D.flashes && D.flashes.length) {
+    html += '<section class="section" id="flashes">';
+    html += '<div class="section-head"><span class="bar" style="background:#ef4444"></span>';
+    html += '<h2>快讯</h2><span class="cnt">' + D.flashes.length + ' 条</span></div>';
+    html += '<ul class="flash-list">';
+    D.flashes.forEach(function (f) {
+      const url = f.url && f.url !== "#" ? f.url : "#";
+      const blank = url !== "#" ? ' target="_blank" rel="noopener noreferrer"' : '';
+      html += '<li><span class="ft"><a href="' + esc(url) + '"' + blank + '>' + esc(f.title) + '</a></span>';
+      html += '<span class="chip">' + esc(f.sourceName) + '</span></li>';
+    });
+    html += '</ul></section>';
+  }
+
+  content.innerHTML = html;
+
+  document.getElementById("footTotal").textContent = "本日报共 " + total + " 条";
+  const src = document.getElementById("footSrc");
+  src.textContent = D.source + " · aihot.virxact.com";
+  src.href = D.canonical || "#";
+
+  // 事件绑定
+  updateFavUI();
+  document.getElementById("favBtn").addEventListener("click", openFav);
+  document.getElementById("histBtn").addEventListener("click", openHist);
+  document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+  document.getElementById("drawerMask").addEventListener("click", closeDrawer);
+
+  document.querySelectorAll(".refresh-btn").forEach(function (b) {
+    b.addEventListener("click", function () { refreshField(Number(b.dataset.i), b); });
+  });
+  // 收藏星 / 历史移除：事件委托
+  document.addEventListener("click", function (e) {
+    const star = e.target.closest(".fav-star");
+    if (star) {
+      const id = star.dataset.oa; const p = ALL_PAPERS[id]; if (!p) return;
+      const f = loadFav(); const idx = f.findIndex(function (x) { return x.oa_id === id; });
+      if (idx >= 0) f.splice(idx, 1);
+      else f.push({ oa_id: p.oa_id, title: p.title, authors: p.authors, venue: p.venue,
+        date: p.date, cited: p.cited, url: p.url, conclusion: p.conclusion || "", keywords: p.keywords || [], field: p.field });
+      saveFav(f); updateFavUI();
+      return;
+    }
+    const rm = e.target.closest(".rm");
+    if (rm) {
+      removeFav(rm.dataset.rm);
+      return;
+    }
+  });
+}
+
+render();
+</script>
+</body>
+</html>
